@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "name": "Seeds (Wheat)",
+    "quantity": 500,
+    "unit": "kg",
+    "threshold": 200,
+    "status": "In Stock"
+  },
+  {
+    "id": 2,
+    "name": "Fertilizer (NPK)",
+    "quantity": 180,
+    "unit": "kg",
+    "threshold": 250,
+    "status": "Low Stock"
+  },
+  {
+    "id": 3,
+    "name": "Pesticide",
+    "quantity": 50,
+    "unit": "L",
+    "threshold": 20,
+    "status": "In Stock"
+  },
+  {
+    "id": 4,
+    "name": "Fuel (Diesel)",
+    "quantity": 1000,
+    "unit": "L",
+    "threshold": 200,
+    "status": "In Stock"
+  },
+  {
+    "id": 5,
+    "name": "seeds",
+    "quantity": 1,
+    "unit": "kg",
+    "threshold": 55,
+    "status": "Low Stock"
+  }
+]

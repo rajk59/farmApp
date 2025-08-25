@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "name": "Tractor",
+    "condition": "Good",
+    "status": "Active",
+    "next_maintenance_date": "2024-12-30"
+  },
+  {
+    "id": 2,
+    "name": "Harvester",
+    "condition": "Fair",
+    "status": "Maintenance",
+    "next_maintenance_date": "2024-12-20"
+  },
+  {
+    "id": 3,
+    "name": "Irrigation System",
+    "condition": "Excellent",
+    "status": "Active",
+    "next_maintenance_date": "2025-01-15"
+  },
+  {
+    "id": 4,
+    "name": "Sprayer",
+    "condition": "Good",
+    "status": "Active",
+    "next_maintenance_date": "2024-12-25"
+  }
+]

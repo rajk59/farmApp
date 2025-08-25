@@ -1,0 +1,77 @@
+[
+  {
+    "id": 1,
+    "name": "Rajesh Kumar",
+    "location": "Pune, Maharashtra",
+    "farmingMethod": "Organic",
+    "crops": [
+      "Rice",
+      "Wheat",
+      "Sugarcane"
+    ],
+    "contact": "+91 9876543210",
+    "email": "rajesh.kumar@email.com",
+    "experience": "15 years",
+    "specialty": "Organic rice farming specialist with sustainable practices"
+  },
+  {
+    "id": 2,
+    "name": "Priya Sharma",
+    "location": "Nashik, Maharashtra",
+    "farmingMethod": "Traditional",
+    "crops": [
+      "Grapes",
+      "Onions",
+      "Tomatoes"
+    ],
+    "contact": "+91 9876543211",
+    "email": "priya.sharma@email.com",
+    "experience": "12 years",
+    "specialty": "Grape cultivation and wine production expert"
+  },
+  {
+    "id": 3,
+    "name": "Amit Patel",
+    "location": "Ahmedabad, Gujarat",
+    "farmingMethod": "Hydroponic",
+    "crops": [
+      "Lettuce",
+      "Spinach",
+      "Herbs"
+    ],
+    "contact": "+91 9876543212",
+    "email": "amit.patel@email.com",
+    "experience": "8 years",
+    "specialty": "Modern hydroponic farming and urban agriculture"
+  },
+  {
+    "id": 4,
+    "name": "Sunita Devi",
+    "location": "Jaipur, Rajasthan",
+    "farmingMethod": "Traditional",
+    "crops": [
+      "Cotton",
+      "Mustard",
+      "Bajra"
+    ],
+    "contact": "+91 9876543213",
+    "email": "sunita.devi@email.com",
+    "experience": "20 years",
+    "specialty": "Desert farming techniques and drought-resistant crops"
+  },
+  {
+    "id": 5,
+    "name": "Kiran Singh",
+    "location": "Ludhiana, Punjab",
+    "farmingMethod": "Conventional",
+    "crops": [
+      "Wheat",
+      "Rice",
+      "Maize"
+    ],
+    "contact": "+91 9876543214",
+    "email": "kiran.singh@email.com",
+    "experience": "18 years",
+    "specialty": "High-yield grain production and modern machinery"
+  }
+]
