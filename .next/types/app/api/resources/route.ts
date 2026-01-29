@@ -1,4 +1,4 @@
-// File: D:\FarmTech-Dashboard_itr project\app\api\resources\route.ts
+// File: E:\final yp\FarmTech-Dashboard_itr-project\app\api\resources\route.ts
 import * as entry from '../../../../../app/api/resources/route.js'
 import type { NextRequest } from 'next/server.js'
 

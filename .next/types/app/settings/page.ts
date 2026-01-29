@@ -1,4 +1,4 @@
-// File: D:\FarmTech-Dashboard_itr project\app\settings\page.tsx
+// File: E:\final yp\FarmTech-Dashboard_itr-project\app\settings\page.tsx
 import * as entry from '../../../../app/settings/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

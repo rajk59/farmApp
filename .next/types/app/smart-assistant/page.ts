@@ -1,4 +1,4 @@
-// File: D:\FarmTech-Dashboard_itr project\app\smart-assistant\page.tsx
+// File: E:\final yp\FarmTech-Dashboard_itr-project\app\smart-assistant\page.tsx
 import * as entry from '../../../../app/smart-assistant/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

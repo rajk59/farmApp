@@ -1,20 +1,5 @@
 [
   {
-    "id": 1,
-    "name": "Rajesh Kumar",
-    "location": "Pune, Maharashtra",
-    "farmingMethod": "Organic",
-    "crops": [
-      "Rice",
-      "Wheat",
-      "Sugarcane"
-    ],
-    "contact": "+91 9876543210",
-    "email": "rajesh.kumar@email.com",
-    "experience": "15 years",
-    "specialty": "Organic rice farming specialist with sustainable practices"
-  },
-  {
     "id": 2,
     "name": "Priya Sharma",
     "location": "Nashik, Maharashtra",
