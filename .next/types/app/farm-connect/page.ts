@@ -1,4 +1,4 @@
-// File: E:\final yp\FarmTech-Dashboard_itr-project\app\farm-connect\page.tsx
+// File: E:\final yp\FarmApp\app\farm-connect\page.tsx
 import * as entry from '../../../../app/farm-connect/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

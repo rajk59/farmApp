@@ -1,9 +1,6 @@
 {
-  "/climate-monitor/page": "app/climate-monitor/page.js",
-  "/crop-insights/page": "app/crop-insights/page.js",
-  "/profile/page": "app/profile/page.js",
-  "/resource-hub/page": "app/resource-hub/page.js",
-  "/smart-assistant/page": "app/smart-assistant/page.js",
-  "/api/resources/route": "app/api/resources/route.js",
-  "/settings/page": "app/settings/page.js"
+  "/page": "app/page.js",
+  "/farm-connect/page": "app/farm-connect/page.js",
+  "/api/dashboard/route": "app/api/dashboard/route.js",
+  "/api/farmers/route": "app/api/farmers/route.js"
 }
