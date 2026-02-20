@@ -38,5 +38,13 @@
     "unit": "kg",
     "threshold": 55,
     "status": "Low Stock"
+  },
+  {
+    "id": 6,
+    "name": "",
+    "quantity": -3,
+    "unit": "kg",
+    "threshold": 0,
+    "status": "Low Stock"
   }
 ]

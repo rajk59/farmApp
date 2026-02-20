@@ -3,20 +3,33 @@
 import { useState } from 'react'
 import { useAuth } from './context/AuthContext'
 import Login from './components/Login'
+import Register from './components/Register' 
 import Sidebar from './components/Sidebar'
 import Navbar from './components/Navbar'
 import Dashboard from './components/Dashboard'
 
 export default function Home() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-    const { isAuthenticated, login } = useAuth()
-
-  const handleLogin = (email: string, password: string) => {
-    return login(email, password)
-  }
+  // This state tracks whether to show the Login form or the Register form
+  const [isRegistering, setIsRegistering] = useState(false) 
+  const { isAuthenticated, login } = useAuth()
 
   if (!isAuthenticated) {
-    return <Login onLogin={handleLogin} />
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex flex-col items-center justify-center p-4">
+        {isRegistering ? (
+          <Register 
+            onRegister={() => setIsRegistering(false)} 
+            onBackToLogin={() => setIsRegistering(false)} 
+          />
+        ) : (
+          <Login 
+            onLogin={login} 
+            onShowRegister={() => setIsRegistering(true)} 
+          />
+        )}
+      </div>
+    )
   }
 
   return (

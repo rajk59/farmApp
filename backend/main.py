@@ -12,7 +12,7 @@ import os
 
 app = FastAPI(title="Smart Farm Dashboard API")
 
-# CORS middleware
+# CORS middleware to allow your Next.js frontend to connect
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -21,7 +21,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Data Models
+# --- Data Models ---
+
+class UserLogin(BaseModel):
+    email: str
+    password: str
+
+class UserRegistration(BaseModel):
+    username: str
+    password: str
+    email: str
+    full_name: str
+
 class FarmInput(BaseModel):
     farmer_id: int
     crop_type: str
@@ -41,10 +52,13 @@ class PredictionResponse(BaseModel):
     weather_data: dict
     insights: list
 
-# Initialize database
+# --- Database Initialization ---
+
 def init_db():
     conn = sqlite3.connect('farm_data.db')
     cursor = conn.cursor()
+    
+    # Create farm_records table
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS farm_records (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -62,12 +76,26 @@ def init_db():
             timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
         )
     ''')
+    
+    # Create users table for registration and login
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE,
+            password TEXT,
+            email TEXT UNIQUE,
+            full_name TEXT
+        )
+    ''')
+    
     conn.commit()
     conn.close()
 
-# Load ML models
+# --- ML Model Loading ---
+
 def load_models():
     try:
+        # Paths must match your project directory structure
         yield_model = joblib.load('models/yield_model.pkl')
         efficiency_model = joblib.load('models/efficiency_model.pkl')
         crop_encoder = joblib.load('models/crop_encoder.pkl')
@@ -77,14 +105,14 @@ def load_models():
 
 yield_model, efficiency_model, crop_encoder = load_models()
 
-# Weather API integration
+# --- Weather API integration ---
+
 async def get_weather_data(location: str = "Delhi"):
     try:
-        # Replace with actual weather API
         api_key = "your_weather_api_key"
         url = f"http://api.openweathermap.org/data/2.5/weather?q={location}&appid={api_key}&units=metric"
         
-        # Fallback to simulated data
+        # Simulated fallback data
         return {
             "temperature": 25 + np.random.uniform(-5, 10),
             "humidity": 60 + np.random.uniform(-20, 20),
@@ -99,27 +127,18 @@ async def get_weather_data(location: str = "Delhi"):
             "description": "clear sky"
         }
 
-# ML Prediction Functions
+# --- Logic Helper Functions ---
+
 def predict_yield(farm_data: FarmInput, weather: dict):
     if not yield_model or not crop_encoder:
-        return 25.0  # Default yield
-    
+        return 25.0
     try:
-        # Encode crop type
         crop_encoded = crop_encoder.transform([farm_data.crop_type])[0]
-        
-        # Prepare features
         features = np.array([[
-            crop_encoded,
-            weather["temperature"],
-            weather["humidity"],
-            weather["rainfall"],
-            farm_data.soil_moisture,
-            farm_data.water_usage,
-            farm_data.fertilizer_usage,
-            farm_data.energy_usage
+            crop_encoded, weather["temperature"], weather["humidity"],
+            weather["rainfall"], farm_data.soil_moisture, farm_data.water_usage,
+            farm_data.fertilizer_usage, farm_data.energy_usage
         ]])
-        
         prediction = yield_model.predict(features)[0]
         return max(5.0, float(prediction))
     except:
@@ -127,17 +146,12 @@ def predict_yield(farm_data: FarmInput, weather: dict):
 
 def predict_efficiency(farm_data: FarmInput):
     if not efficiency_model:
-        return 85.0  # Default efficiency
-    
+        return 85.0
     try:
         features = np.array([[
-            farm_data.soil_moisture,
-            farm_data.water_usage,
-            farm_data.fertilizer_usage,
-            farm_data.energy_usage,
-            farm_data.equipment_hours
+            farm_data.soil_moisture, farm_data.water_usage, 
+            farm_data.fertilizer_usage, farm_data.energy_usage, farm_data.equipment_hours
         ]])
-        
         prediction = efficiency_model.predict(features)[0]
         return max(0.0, min(100.0, float(prediction)))
     except:
@@ -145,88 +159,90 @@ def predict_efficiency(farm_data: FarmInput):
 
 def optimize_energy(energy_usage: float):
     if energy_usage > 200:
-        status = "High"
-        recommendations = [
-            "Switch to solar irrigation during peak hours",
-            "Use energy-efficient LED lighting",
-            "Optimize equipment scheduling",
-            "Install smart sensors to reduce wastage"
-        ]
-        savings = 25
+        return {
+            "status": "High",
+            "recommendations": ["Switch to solar irrigation", "Use LED lighting", "Optimize scheduling"],
+            "potential_savings": 25
+        }
     elif energy_usage < 100:
-        status = "Low"
-        recommendations = ["Maintain current energy practices"]
-        savings = 0
+        return {"status": "Low", "recommendations": ["Maintain practices"], "potential_savings": 0}
     else:
-        status = "Medium"
-        recommendations = [
-            "Consider drip irrigation systems",
-            "Use timer-based equipment operation"
-        ]
-        savings = 15
-    
-    return {
-        "status": status,
-        "recommendations": recommendations,
-        "potential_savings": savings
-    }
+        return {"status": "Medium", "recommendations": ["Drip irrigation", "Timer-based equipment"], "potential_savings": 15}
 
 def generate_insights(farm_data: FarmInput, yield_pred: float, efficiency: float):
     insights = []
-    
     if yield_pred > 30:
-        insights.append({
-            "type": "success",
-            "title": "Excellent Yield Prediction",
-            "message": f"Your {farm_data.crop_type} is predicted to yield {yield_pred:.1f} quintal/acre - above average!"
-        })
+        insights.append({"type": "success", "title": "Excellent Yield", "message": "Yield is above average!"})
     elif yield_pred < 20:
-        insights.append({
-            "type": "warning",
-            "title": "Yield Improvement Needed",
-            "message": f"Predicted yield is {yield_pred:.1f} quintal/acre. Consider increasing fertilizer or improving irrigation."
-        })
+        insights.append({"type": "warning", "title": "Low Yield", "message": "Consider more fertilizer."})
     
     if efficiency > 90:
-        insights.append({
-            "type": "success",
-            "title": "Optimal Farm Efficiency",
-            "message": f"Your farm efficiency is {efficiency:.1f}% - excellent resource utilization!"
-        })
-    elif efficiency < 70:
-        insights.append({
-            "type": "warning",
-            "title": "Efficiency Alert",
-            "message": f"Farm efficiency at {efficiency:.1f}%. Optimize water and fertilizer usage."
-        })
+        insights.append({"type": "success", "title": "High Efficiency", "message": "Great resource utilization!"})
     
     if farm_data.soil_moisture < 30:
-        insights.append({
-            "type": "info",
-            "title": "Low Soil Moisture",
-            "message": f"Soil moisture at {farm_data.soil_moisture}%. Increase irrigation frequency."
-        })
-    
+        insights.append({"type": "info", "title": "Dry Soil", "message": "Increase irrigation frequency."})
     return insights
 
-# API Endpoints
+# --- API Endpoints ---
+
 @app.on_event("startup")
 async def startup_event():
     init_db()
 
+@app.post("/register")
+async def register_user(user: UserRegistration):
+    try:
+        conn = sqlite3.connect('farm_data.db')
+        cursor = conn.cursor()
+        cursor.execute('''
+            INSERT INTO users (username, password, email, full_name)
+            VALUES (?, ?, ?, ?)
+        ''', (user.username, user.password, user.email, user.full_name))
+        conn.commit()
+        conn.close()
+        return {"message": "Registration successful"}
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=400, detail="Username or Email already exists")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/login")
+async def login_user(credentials: UserLogin):
+    try:
+        conn = sqlite3.connect('farm_data.db')
+        cursor = conn.cursor()
+        # Verify credentials against database
+        cursor.execute('''
+            SELECT id, full_name, email FROM users 
+            WHERE email = ? AND password = ?
+        ''', (credentials.email, credentials.password))
+        
+        user = cursor.fetchone()
+        conn.close()
+
+        if user:
+            return {
+                "success": True,
+                "user": {
+                    "id": user[0],
+                    "name": user[1],
+                    "email": user[2]
+                }
+            }
+        else:
+            raise HTTPException(status_code=401, detail="Invalid email or password")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.post("/predict", response_model=PredictionResponse)
 async def get_predictions(farm_data: FarmInput):
     try:
-        # Get weather data
         weather = await get_weather_data()
-        
-        # Get ML predictions
         yield_pred = predict_yield(farm_data, weather)
         efficiency = predict_efficiency(farm_data)
         energy_opt = optimize_energy(farm_data.energy_usage)
         insights = generate_insights(farm_data, yield_pred, efficiency)
         
-        # Store in database
         conn = sqlite3.connect('farm_data.db')
         cursor = conn.cursor()
         cursor.execute('''
@@ -251,7 +267,6 @@ async def get_predictions(farm_data: FarmInput):
             weather_data=weather,
             insights=insights
         )
-        
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -259,12 +274,8 @@ async def get_predictions(farm_data: FarmInput):
 async def get_historical_data(farmer_id: int):
     try:
         conn = sqlite3.connect('farm_data.db')
-        df = pd.read_sql_query(
-            "SELECT * FROM farm_records WHERE farmer_id = ? ORDER BY timestamp DESC LIMIT 10",
-            conn, params=(farmer_id,)
-        )
+        df = pd.read_sql_query("SELECT * FROM farm_records WHERE farmer_id = ? ORDER BY timestamp DESC LIMIT 10", conn, params=(farmer_id,))
         conn.close()
-        
         return df.to_dict('records')
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -273,38 +284,25 @@ async def get_historical_data(farmer_id: int):
 async def get_dashboard_data(farmer_id: int):
     try:
         conn = sqlite3.connect('farm_data.db')
-        
-        # Get latest record
-        latest = pd.read_sql_query(
-            "SELECT * FROM farm_records WHERE farmer_id = ? ORDER BY timestamp DESC LIMIT 1",
-            conn, params=(farmer_id,)
-        )
-        
-        # Get historical trends
-        trends = pd.read_sql_query(
-            "SELECT efficiency_score, yield_prediction, timestamp FROM farm_records WHERE farmer_id = ? ORDER BY timestamp DESC LIMIT 6",
-            conn, params=(farmer_id,)
-        )
-        
+        latest = pd.read_sql_query("SELECT * FROM farm_records WHERE farmer_id = ? ORDER BY timestamp DESC LIMIT 1", conn, params=(farmer_id,))
+        trends = pd.read_sql_query("SELECT efficiency_score, yield_prediction, timestamp FROM farm_records WHERE farmer_id = ? ORDER BY timestamp DESC LIMIT 6", conn, params=(farmer_id,))
         conn.close()
         
         if latest.empty:
             return {"message": "No data found for farmer"}
         
-        latest_record = latest.iloc[0]
-        
+        lr = latest.iloc[0]
         return {
-            "current_efficiency": float(latest_record['efficiency_score']),
-            "current_yield": float(latest_record['yield_prediction']),
+            "current_efficiency": float(lr['efficiency_score']),
+            "current_yield": float(lr['yield_prediction']),
             "trends": trends.to_dict('records'),
             "resource_distribution": {
-                "water": float(latest_record['water_usage']),
-                "fertilizer": float(latest_record['fertilizer_usage']),
-                "energy": float(latest_record['energy_usage']),
-                "labor": float(latest_record['labor_cost'])
+                "water": float(lr['water_usage']),
+                "fertilizer": float(lr['fertilizer_usage']),
+                "energy": float(lr['energy_usage']),
+                "labor": float(lr['labor_cost'])
             }
         }
-        
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

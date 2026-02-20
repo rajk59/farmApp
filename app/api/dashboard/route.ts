@@ -1,9 +1,25 @@
 import { NextResponse } from 'next/server'
 import { db } from '../../../lib/database'
 
+// Define an interface to match the actual structure of your farm data
+interface FarmData {
+  efficiency: number;
+  temperature: number;
+  humidity: number;
+  energyUsage: string;
+  lastUpdated: Date;
+  marketPrices?: {
+    wheat?: number;
+    rice?: number;
+    cotton?: number;
+  };
+  weatherDescription?: string;
+}
+
 export async function GET() {
   try {
-    const data = await db.getFarmData()
+    // Cast the database response to the FarmData interface to resolve property errors
+    const data = await db.getFarmData() as FarmData
     
     // Generate dynamic insights based on real data
     const insights = []
@@ -43,7 +59,7 @@ export async function GET() {
     }
     
     // Market price insights
-    if (data.marketPrices) {
+    if (data.marketPrices && data.marketPrices.wheat) {
       const wheatPrice = data.marketPrices.wheat
       if (wheatPrice > 2100) {
         insights.push({
@@ -83,8 +99,8 @@ export async function GET() {
         temperature: data.temperature,
         humidity: data.humidity,
         energyUsage: data.energyUsage,
-        weatherDescription: data.weatherDescription,
-        marketPrices: data.marketPrices,
+        weatherDescription: data.weatherDescription || 'Clear sky',
+        marketPrices: data.marketPrices || {},
         lastUpdated: data.lastUpdated
       },
       insights,
