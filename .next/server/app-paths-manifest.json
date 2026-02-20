@@ -1,5 +1,0 @@
-{
-  "/api/gemini/route": "app/api/gemini/route.js",
-  "/profile/page": "app/profile/page.js",
-  "/smart-assistant/page": "app/smart-assistant/page.js"
-}
